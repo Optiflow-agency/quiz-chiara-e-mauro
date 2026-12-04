@@ -427,7 +427,10 @@ export const feedbackMessages = {
 		searchLabel: 'Cerca nelle risposte aperte',
 		search: 'Cerca',
 		clear: 'Azzera',
-		found: (n: number, all: number) => (n === all ? `${all} risposte` : `${n} di ${all} risposte`),
+		found: (n: number, all: number) => {
+			const word = (k: number) => (k === 1 ? 'risposta' : 'risposte');
+			return n === all ? `${all} ${word(all)}` : `${n} di ${all} ${word(all)}`;
+		},
 		ref: (ref: string) => `Risposta #${ref}`,
 		likedChip: (v: string) => `Evento ${v}/5`,
 		npsChip: (v: string) => `Consiglia ${v}/10`,

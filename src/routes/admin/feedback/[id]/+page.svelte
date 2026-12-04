@@ -25,7 +25,7 @@
 		<span class="position">{data.position} / {data.total}</span>
 	</nav>
 
-	<Heading id="response-title" before={fm.admin.ref(data.ref)} />
+	<Heading id="response-title" before={fm.admin.ref(data.ref)} size="sheet" />
 	<p class="intro">{d.received(day.format(new Date(`${data.submitted_on}T12:00:00`)))}</p>
 
 	<ol class="answers">
