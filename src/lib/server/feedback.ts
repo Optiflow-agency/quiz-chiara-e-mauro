@@ -5,29 +5,6 @@ import type { FeedbackAnswers, FeedbackCatalogue, Question } from '$lib/feedback
 /** A larger body is refused before parsing (the longest honest one is a few kilobytes). */
 export const MAX_FEEDBACK_BYTES = 24_000;
 
-const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-
-/**
- * Asks Cloudflare whether a Turnstile token is genuine. Fails closed: no secret, no token, a
- * network error or any unexpected reply all count as a failed check.
- */
-export async function verifyTurnstile(
-	fetcher: typeof fetch,
-	secret: string | undefined,
-	token: string
-): Promise<boolean> {
-	if (!secret || !token || token.length > 4096) return false;
-	try {
-		const body = new URLSearchParams({ secret, response: token });
-		const response = await fetcher(SITEVERIFY, { method: 'POST', body });
-		if (!response.ok) return false;
-		const result = (await response.json()) as { success?: unknown };
-		return result.success === true;
-	} catch {
-		return false;
-	}
-}
-
 /** The answers to store, or null when a required question is unanswered. */
 export function acceptAnswers(
 	catalogue: FeedbackCatalogue,

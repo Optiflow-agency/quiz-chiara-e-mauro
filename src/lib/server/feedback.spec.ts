@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { feedback } from '$lib/content/feedback.it';
 import type { FeedbackAnswers } from '$lib/feedback/types';
-import { acceptAnswers, feedbackCsv, nps, summarize, verifyTurnstile } from './feedback';
+import { acceptAnswers, feedbackCsv, nps, summarize } from './feedback';
 
 const grid = (rows: string[], value: string) => Object.fromEntries(rows.map((r) => [r, value]));
 const d2Rows = [
@@ -32,26 +32,6 @@ const complete = (): FeedbackAnswers => ({
 		d17: 'solo'
 	},
 	other: { d13: '=cmd' }
-});
-
-describe('verifyTurnstile', () => {
-	const reply = (body: unknown, ok = true) =>
-		vi.fn().mockResolvedValue({ ok, json: async () => body }) as unknown as typeof fetch;
-
-	it('passes only on an explicit success from Cloudflare', async () => {
-		expect(await verifyTurnstile(reply({ success: true }), 'secret', 'token')).toBe(true);
-		expect(await verifyTurnstile(reply({ success: false }), 'secret', 'token')).toBe(false);
-		expect(await verifyTurnstile(reply({ success: true }, false), 'secret', 'token')).toBe(false);
-	});
-
-	it('fails closed without a secret, a token, or a network', async () => {
-		const fetcher = reply({ success: true });
-		expect(await verifyTurnstile(fetcher, undefined, 'token')).toBe(false);
-		expect(await verifyTurnstile(fetcher, 'secret', '')).toBe(false);
-		expect(fetcher).not.toHaveBeenCalled();
-		const broken = vi.fn().mockRejectedValue(new Error('down')) as unknown as typeof fetch;
-		expect(await verifyTurnstile(broken, 'secret', 'token')).toBe(false);
-	});
 });
 
 describe('acceptAnswers', () => {

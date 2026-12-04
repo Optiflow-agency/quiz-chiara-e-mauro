@@ -374,9 +374,7 @@ export const feedbackMessages = {
 		body: 'Invia le risposte per farcele arrivare. Una volta inviate non si possono più modificare.',
 		submit: 'Invia le risposte',
 		submitting: 'Invio in corso…',
-		failed: 'Non siamo riusciti a inviare le risposte. Controlla la connessione e riprova.',
-		captchaMissing: 'Attendi il controllo di sicurezza, poi riprova.',
-		unavailable: 'Il controllo di sicurezza non è disponibile in questo momento. Riprova tra poco.'
+		failed: 'Non siamo riusciti a inviare le risposte. Controlla la connessione e riprova.'
 	},
 	thanks: {
 		title: 'Grazie davvero.',

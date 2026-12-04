@@ -20,14 +20,13 @@
 		}
 	});
 
-	async function submit(captcha: string): Promise<string | null> {
+	async function submit(): Promise<string | null> {
 		try {
 			const response = await fetch('/api/feedback', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ answers: session.submission(), captcha })
+				body: JSON.stringify({ answers: session.submission() })
 			});
-			if (response.status === 403) return fm.end.captchaMissing;
 			if (!response.ok) return fm.end.failed;
 		} catch {
 			return fm.end.failed;

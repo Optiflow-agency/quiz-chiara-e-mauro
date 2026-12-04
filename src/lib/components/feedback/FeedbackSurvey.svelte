@@ -20,7 +20,7 @@
 		onSubmit
 	}: {
 		session: FeedbackSession;
-		onSubmit: (captcha: string) => Promise<string | null>;
+		onSubmit: () => Promise<string | null>;
 	} = $props();
 
 	const AUTO_ADVANCE_MS = 300;
