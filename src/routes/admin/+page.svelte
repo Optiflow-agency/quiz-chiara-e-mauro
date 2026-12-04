@@ -4,6 +4,7 @@
 	import Heading from '$lib/components/Heading.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { messages as m } from '$lib/content/messages.it';
+	import { feedbackMessages as fm } from '$lib/content/feedback.it';
 
 	let { data, form } = $props();
 
@@ -58,6 +59,10 @@
 	<p class="intro">
 		<a href={resolve('/admin/statistiche')} class="link">{m.stats.open}</a>
 		<span> · {m.stats.openDetail}</span>
+	</p>
+	<p class="intro">
+		<a href={resolve('/admin/feedback')} class="link">{fm.admin.cardTitle}</a>
+		<span> · {fm.admin.cardDetail}</span>
 	</p>
 
 	<form id="admin-search-form" method="GET" class="search" role="search">
