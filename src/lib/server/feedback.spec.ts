@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { feedback } from '$lib/content/feedback.it';
 import type { FeedbackAnswers } from '$lib/feedback/types';
-import { acceptAnswers, feedbackCsv, nps, summarize } from './feedback';
+import {
+	acceptAnswers,
+	describe as describeAnswers,
+	feedbackCsv,
+	isUuid,
+	kpis,
+	nps,
+	responseCard,
+	shortRef,
+	summarize
+} from './feedback';
 
 const grid = (rows: string[], value: string) => Object.fromEntries(rows.map((r) => [r, value]));
 const d2Rows = [
@@ -81,5 +91,68 @@ describe('summary and export', () => {
 		expect(line).toContain('Iniziare a investire | Altro');
 		expect(line).toContain("'=cmd");
 		expect(line).toContain('Non li ho letti');
+	});
+});
+
+describe('dashboard', () => {
+	it('computes the headline figures', () => {
+		const a = complete();
+		const b = complete();
+		b.values.d1 = '2';
+		b.values.d14 = 'no';
+		b.values.d10 = 'richiesta';
+		b.values.d11 = 'non_ancora';
+		const k = kpis([a, b]);
+		expect(k).toEqual({ total: 2, liked: 3, nps: 100, wouldReturn: 50, requestedCall: 50 });
+		expect(kpis([])).toEqual({
+			total: 0,
+			liked: null,
+			nps: null,
+			wouldReturn: null,
+			requestedCall: null
+		});
+	});
+
+	it('spells a response out in questionnaire order, with labels', () => {
+		const lines = describeAnswers(feedback, complete());
+		expect(lines[0]).toEqual({
+			code: 'D1',
+			label: feedback.questions[0].label,
+			answer: ['4 su 5']
+		});
+		const d2 = lines.find((l) => l.code === 'D2');
+		expect(d2?.answer).toHaveLength(6);
+		expect(lines.find((l) => l.code === 'D3')?.text).toBe(true);
+		expect(lines.find((l) => l.code === 'D7')?.answer).toEqual(['Non li ho letti']);
+		expect(lines.find((l) => l.code === 'D13')).toMatchObject({
+			answer: ['Iniziare a investire', 'Altro'],
+			other: '=cmd'
+		});
+		expect(lines.find((l) => l.code === 'D15')?.answer).toEqual(['9 su 10 (da 0)']);
+		expect(lines.some((l) => l.code === 'D5.1')).toBe(false);
+	});
+
+	it('builds a list card with a searchable text', () => {
+		const card = responseCard(feedback, {
+			id: '3f2a9c10-0000-4000-8000-000000000000',
+			version: '1.0.0',
+			submitted_on: '2026-12-05',
+			answers: complete()
+		});
+		expect(card).toMatchObject({
+			ref: '3F2A9C',
+			liked: '4',
+			nps: '9',
+			call: 'Non sapevo che si potesse fare',
+			quote: 'La routine dello stipendio'
+		});
+		expect(card.haystack).toContain('routine');
+		expect(card.haystack).toContain('=cmd');
+	});
+
+	it('accepts only uuids as response ids', () => {
+		expect(isUuid('3f2a9c10-0000-4000-8000-000000000000')).toBe(true);
+		expect(isUuid('../etc')).toBe(false);
+		expect(shortRef('abcdef12-0000')).toBe('ABCDEF');
 	});
 });

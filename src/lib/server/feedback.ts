@@ -32,7 +32,7 @@ export interface FeedbackRow {
 	answers: FeedbackAnswers;
 }
 
-/** Every response to the catalogue's event, oldest first (a few hundred at most). */
+/** Every response to the catalogue's event, newest day first (a few hundred at most). */
 export async function loadFeedback(
 	admin: SupabaseClient,
 	catalogue: FeedbackCatalogue
@@ -44,7 +44,7 @@ export async function loadFeedback(
 			.from('event_feedback')
 			.select('id, version, submitted_on, answers')
 			.eq('event', catalogue.event)
-			.order('submitted_on')
+			.order('submitted_on', { ascending: false })
 			.order('id')
 			.range(from, from + PAGE - 1);
 		if (error) throw error;
@@ -220,3 +220,133 @@ export function feedbackCsv(catalogue: FeedbackCatalogue, rows: FeedbackRow[]): 
 	// BOM so Excel opens the accents right; semicolons for Italian-locale Excel.
 	return '﻿' + [header, ...lines].map((line) => line.map(cell).join(';')).join('\r\n') + '\r\n';
 }
+
+// ---------------------------------------------------------------------------
+// Dashboard: headline figures, the list of responses, one response in full
+// ---------------------------------------------------------------------------
+
+export interface Kpis {
+	total: number;
+	/** Mean of D1 (1-5). */
+	liked: number | null;
+	/** NPS of D15. */
+	nps: number | null;
+	/** % of D14 «sicuramente» or «probabilmente». */
+	wouldReturn: number | null;
+	/** % of D10 «l'ho richiesta». */
+	requestedCall: number | null;
+}
+
+const share = (part: number, whole: number) =>
+	whole === 0 ? null : Math.round((part / whole) * 100);
+
+export function kpis(responses: FeedbackAnswers[]): Kpis {
+	const values = (id: string) =>
+		responses.map((r) => r.values?.[id]).filter((v): v is string => typeof v === 'string');
+	const d14 = values('d14');
+	const d10 = values('d10');
+	return {
+		total: responses.length,
+		liked: average(values('d1')),
+		nps: nps(values('d15')),
+		wouldReturn: share(
+			d14.filter((v) => v === 'sicuramente' || v === 'probabilmente').length,
+			d14.length
+		),
+		requestedCall: share(d10.filter((v) => v === 'richiesta').length, d10.length)
+	};
+}
+
+/** A response as question / answer lines, in questionnaire order; unanswered ones are left out. */
+export interface AnswerLine {
+	code: string;
+	label: string;
+	/** One line, or several (a multi's choices, a grid's rows). */
+	answer: string[];
+	other?: string;
+	/** Free text: shown as a quote. */
+	text?: boolean;
+}
+
+export function describe(catalogue: FeedbackCatalogue, answers: FeedbackAnswers): AnswerLine[] {
+	const lines: AnswerLine[] = [];
+	for (const q of catalogue.questions) {
+		const v = answers.values?.[q.id];
+		if (v === undefined || q.type === 'message') continue;
+		const base = { code: q.code, label: q.label };
+		const scale = (x: string, min: number, max: number, skip?: { value: string; label: string }) =>
+			x === skip?.value ? skip.label : `${x} su ${max}${min === 0 ? ' (da 0)' : ''}`;
+		switch (q.type) {
+			case 'text':
+				lines.push({ ...base, answer: [String(v)], text: true });
+				break;
+			case 'scale':
+				lines.push({ ...base, answer: [scale(String(v), q.min, q.max, q.skip)] });
+				break;
+			case 'grid': {
+				const g = v as Record<string, string>;
+				lines.push({
+					...base,
+					answer: q.rows
+						.filter((r) => g[r.id] !== undefined)
+						.map((r) => `${r.label}: ${scale(g[r.id], q.min, q.max, q.skip)}`)
+				});
+				break;
+			}
+			case 'single':
+			case 'multi': {
+				const picked = Array.isArray(v) ? v : [String(v)];
+				lines.push({
+					...base,
+					answer: picked.map((x) => q.options.find((o) => o.value === x)?.label ?? x),
+					other: answers.other?.[q.id]
+				});
+				break;
+			}
+		}
+	}
+	return lines;
+}
+
+/** One line in the list of responses. */
+export interface ResponseCard {
+	id: string;
+	/** Short, stable reference shown to admins (from the random id; says nothing about the person). */
+	ref: string;
+	submitted_on: string;
+	liked?: string;
+	nps?: string;
+	call?: string;
+	/** The first open answer, to recognise the response at a glance. */
+	quote?: string;
+	/** Every free text of the response, lower-cased, for the search. */
+	haystack: string;
+}
+
+export const shortRef = (id: string) => id.replace(/-/g, '').slice(0, 6).toUpperCase();
+
+export function responseCard(catalogue: FeedbackCatalogue, row: FeedbackRow): ResponseCard {
+	const a = row.answers ?? { values: {}, other: {} };
+	const v = a.values ?? {};
+	const d10 = catalogue.questions.find((q) => q.id === 'd10');
+	const texts = catalogue.questions
+		.filter((q) => q.type === 'text')
+		.map((q) => v[q.id])
+		.filter((t): t is string => typeof t === 'string');
+	return {
+		id: row.id,
+		ref: shortRef(row.id),
+		submitted_on: row.submitted_on,
+		liked: typeof v.d1 === 'string' ? v.d1 : undefined,
+		nps: typeof v.d15 === 'string' ? v.d15 : undefined,
+		call:
+			d10?.type === 'single' && typeof v.d10 === 'string'
+				? d10.options.find((o) => o.value === v.d10)?.label
+				: undefined,
+		quote: texts[0],
+		haystack: [...texts, ...Object.values(a.other ?? {})].join('\n').toLowerCase()
+	};
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (id: string) => UUID.test(id);

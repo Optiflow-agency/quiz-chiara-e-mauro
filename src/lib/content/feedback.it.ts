@@ -388,7 +388,7 @@ export const feedbackMessages = {
 	},
 	admin: {
 		cardTitle: 'Feedback sull’evento',
-		cardDetail: 'Le risposte anonime al questionario «Com’è andata?», con l’export CSV.',
+		cardDetail: 'La dashboard del questionario dopo l’evento: numeri, risposte una per una, CSV.',
 		open: 'Apri',
 		pageTitle: 'Feedback sull’evento · Guadagnare non basta+',
 		title: 'Il ',
@@ -406,6 +406,35 @@ export const feedbackMessages = {
 		csv: 'Scarica tutte le risposte (CSV)',
 		failed: 'Non è stato possibile caricare le risposte.',
 		staffNote:
-			'Le risposte inviate da un account dello staff non vengono salvate. Per provare il questionario usa una finestra anonima.'
+			'Le risposte inviate da un account dello staff non vengono salvate. Per provare il questionario usa una finestra anonima.',
+		kpi: {
+			total: 'Risposte',
+			liked: 'Voto all’evento',
+			likedOf: '/ 5',
+			nps: 'NPS',
+			npsHint: 'da −100 a +100',
+			wouldReturn: 'Tornerebbero',
+			requestedCall: 'Hanno chiesto la chiamata'
+		},
+		tabs: { list: 'Risposte', summary: 'Riepilogo per domanda' },
+		searchLabel: 'Cerca nelle risposte aperte',
+		search: 'Cerca',
+		clear: 'Azzera',
+		found: (n: number, all: number) => (n === all ? `${all} risposte` : `${n} di ${all} risposte`),
+		ref: (ref: string) => `Risposta #${ref}`,
+		likedChip: (v: string) => `Evento ${v}/5`,
+		npsChip: (v: string) => `Consiglia ${v}/10`,
+		pageOf: (page: number, pages: number) => `Pagina ${page} di ${pages}`,
+		previous: 'Precedenti',
+		next: 'Successive',
+		detail: {
+			pageTitle: (ref: string) => `Risposta #${ref} · Guadagnare non basta+`,
+			back: 'Torna alle risposte',
+			received: (day: string) => `Arrivata il ${day}`,
+			other: 'Altro:',
+			newer: 'Più recente',
+			older: 'Meno recente',
+			notFound: 'Questa risposta non esiste o è stata cancellata.'
+		}
 	}
 };
