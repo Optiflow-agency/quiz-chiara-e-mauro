@@ -29,9 +29,11 @@ export const feedback: FeedbackCatalogue = {
 			code: 'D2',
 			type: 'grid',
 			label: 'Quanto ti sono stati utili questi momenti?',
-			note: 'Da 1 (per niente) a 5 (moltissimo).',
+			note: 'Un voto per ogni momento, da 1 (per niente) a 5 (moltissimo).',
 			min: 1,
 			max: 5,
+			minLabel: 'Per niente',
+			maxLabel: 'Moltissimo',
 			skip: { value: 'nr', label: 'Non ricordo' },
 			rows: [
 				{ id: 'apertura', label: 'L’apertura «Che nave hai?», con i dati sulla sala' },
@@ -93,9 +95,11 @@ export const feedback: FeedbackCatalogue = {
 			code: 'D6',
 			type: 'grid',
 			label: 'Come valuti questi aspetti?',
-			note: 'Da 1 (pessimo) a 5 (ottimo).',
+			note: 'Un voto per ogni aspetto, da 1 (pessimo) a 5 (ottimo).',
 			min: 1,
 			max: 5,
+			minLabel: 'Pessimo',
+			maxLabel: 'Ottimo',
 			rows: [
 				{ id: 'accoglienza', label: 'Accoglienza e check-in' },
 				{ id: 'location', label: 'La location' },
@@ -371,7 +375,10 @@ export const feedbackMessages = {
 		otherPlaceholder: 'Scrivi qui',
 		textHint: 'Facoltativa. Non scrivere nomi, numeri di telefono o altri dati personali.',
 		maxChoices: (n: number) => `Massimo ${n} scelte.`,
-		gridRowHint: (done: number, total: number) => `${done} di ${total}`
+		gridStep: (n: number, total: number) => `${n} di ${total}`,
+		gridChange: 'Cambia',
+		gridDone: (done: number, total: number) =>
+			done === total ? 'Fatto: puoi andare avanti.' : `${done} di ${total} completati`
 	},
 	end: {
 		title: 'Ci siamo quasi.',
