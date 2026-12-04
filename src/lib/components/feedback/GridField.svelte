@@ -42,20 +42,31 @@
 <style>
 	.grid {
 		display: grid;
-		gap: 14px;
 	}
 	.row {
 		display: grid;
 		gap: 10px;
-		padding: 16px;
-		border: 1.5px solid var(--line);
-		border-radius: var(--radius-card);
-		background: #fff;
-		transition: border-color 0.2s;
+		padding: 16px 0;
+		border-top: 1px solid var(--line);
 		animation: option-in 360ms var(--ease-out) calc(90ms + min(var(--i, 0) * 30ms, 180ms)) backwards;
 	}
-	.row.is-done {
-		border-color: #b9cdef;
+	.row:first-child {
+		padding-top: 4px;
+		border-top: 0;
+	}
+	.label::before {
+		content: '';
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 10px;
+		border-radius: 50%;
+		background: var(--line);
+		vertical-align: 2px;
+		transition: background 0.2s;
+	}
+	.is-done .label::before {
+		background: var(--blue);
 	}
 	.label {
 		font-weight: 700;

@@ -8,6 +8,8 @@ export const feedback: FeedbackCatalogue = {
 	version: '1.0.0',
 	event: 'h-farm-2026-11-21',
 	sections: [
+		{ id: 'section-event', before: 'd1', title: 'L’evento' },
+		{ id: 'section-after', before: 'd5', title: 'Dopo l’evento' },
 		{ id: 'section-next', before: 'd13', title: 'E adesso?', accent: 'adesso?' },
 		{ id: 'section-last', before: 'd16', title: 'Due ultime cose', accent: 'cose' }
 	],
@@ -347,9 +349,12 @@ export const feedback: FeedbackCatalogue = {
 export const feedbackMessages = {
 	pageTitle: 'Com’è andata? · Guadagnare non basta+',
 	description: 'Cinque minuti per dirci com’è andato l’evento all’H-Farm.',
+	nav: {
+		counter: (n: number, total: number) => `Domanda ${n} di ${total}`
+	},
 	welcome: {
+		eyebrow: 'Guadagnare non basta+ · 21 novembre, H-Farm',
 		title: 'Ciao, siamo Chiara e Mauro.',
-		accent: 'Chiara e Mauro.',
 		body: [
 			'Il 21 novembre eri all’H-Farm per Guadagnare non basta+, e prima di tutto ti diciamo grazie: eravate tantissimi, ed è stato bellissimo vedervi lì.',
 			'Adesso ci aiuti a capire com’è andata? Cosa ti è servito, cosa avresti cambiato, cosa ti è mancato.',
@@ -370,7 +375,6 @@ export const feedbackMessages = {
 	},
 	end: {
 		title: 'Ci siamo quasi.',
-		accent: 'quasi.',
 		body: 'Invia le risposte per farcele arrivare. Una volta inviate non si possono più modificare.',
 		submit: 'Invia le risposte',
 		submitting: 'Invio in corso…',
@@ -378,9 +382,9 @@ export const feedbackMessages = {
 	},
 	thanks: {
 		title: 'Grazie davvero.',
-		accent: 'davvero.',
 		body: 'Leggeremo le tue risposte una per una, e tante delle cose che cambieremo arriveranno proprio da qui.',
-		again: 'Hai già inviato le tue risposte da questo dispositivo.'
+		again: 'Hai già inviato le tue risposte da questo dispositivo.',
+		sign: 'Chiara e Mauro'
 	},
 	admin: {
 		cardTitle: 'Feedback sull’evento',

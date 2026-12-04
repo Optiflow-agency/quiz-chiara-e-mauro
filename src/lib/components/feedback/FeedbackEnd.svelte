@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Heading from '../Heading.svelte';
 	import Icon from '../Icon.svelte';
 	import Spinner from '../Spinner.svelte';
 	import { feedbackMessages as fm } from '$lib/content/feedback.it';
@@ -23,26 +22,45 @@
 	}
 </script>
 
-<Heading id="end-title" before={fm.end.title.replace(fm.end.accent, '')} accent={fm.end.accent} />
+<span class="mark" aria-hidden="true"><Icon name="check" size={26} /></span>
+<h2 class="title" tabindex="-1" data-focus>{fm.end.title}</h2>
 <p class="body">{fm.end.body}</p>
 <button type="button" class="btn submit" disabled={submitting} onclick={submit}>
 	{submitting ? fm.end.submitting : fm.end.submit}
 	{#if submitting}<Spinner />{:else}<Icon name="arrow" />{/if}
 </button>
-<p class="body note" role="status" aria-live="polite">{problem ?? ''}</p>
+<p class="problem" role="status" aria-live="polite">{problem ?? ''}</p>
 
 <style>
-	.body {
-		max-width: 52ch;
-		margin-top: 24px;
-		font-size: clamp(17px, 2.4vw, 20px);
-		color: var(--text-on-dark);
+	.mark {
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 56px;
+		margin-bottom: 20px;
+		border-radius: 50%;
+		background: var(--ice);
+		color: var(--blue);
 	}
-	.note {
-		font-size: 16px;
-		color: var(--error-on-dark);
+	.title {
+		font: 600 clamp(26px, 5vw, 36px) / 1.15 var(--font-display);
+	}
+	.title:focus {
+		outline: none;
+	}
+	.body {
+		max-width: 46ch;
+		margin-top: 14px;
+		font-size: clamp(17px, 2.2vw, 19px);
+		color: #33475f;
 	}
 	.submit {
-		margin-top: 36px;
+		margin-top: 28px;
+	}
+	.problem {
+		margin-top: 14px;
+		font-size: 15px;
+		font-weight: 700;
+		color: var(--error);
 	}
 </style>

@@ -9,8 +9,13 @@ import {
 
 export type FeedbackScreen =
 	| { kind: 'welcome'; id: 'welcome' }
-	| { kind: 'section'; id: string; section: Section }
-	| { kind: 'question'; id: string; question: Question }
+	| {
+			kind: 'question';
+			id: string;
+			question: Question;
+			/** The chapter the question belongs to, shown above it as a small label. */
+			section?: Section;
+	  }
 	| { kind: 'end'; id: 'end' };
 
 export const emptyAnswers = (): FeedbackAnswers => ({ values: {}, other: {} });
@@ -126,16 +131,19 @@ export function prune(catalogue: FeedbackCatalogue, answers: FeedbackAnswers): F
 	return result;
 }
 
-/** Welcome, then each visible question (with its chapter screen before it), then the end. */
+/** Welcome, then each visible question (labelled with its chapter), then the end. */
 export function buildScreens(
 	catalogue: FeedbackCatalogue,
 	values: FeedbackAnswers['values']
 ): FeedbackScreen[] {
 	const screens: FeedbackScreen[] = [{ kind: 'welcome', id: 'welcome' }];
-	for (const question of visibleQuestions(catalogue, values)) {
-		const section = catalogue.sections.find((s) => s.before === question.id);
-		if (section) screens.push({ kind: 'section', id: section.id, section });
-		screens.push({ kind: 'question', id: question.id, question });
+	const visible = visibleQuestions(catalogue, values);
+	let section: Section | undefined;
+	for (const question of catalogue.questions) {
+		// The chapter follows catalogue order, so a hidden first question still opens it.
+		section = catalogue.sections.find((s) => s.before === question.id) ?? section;
+		if (!visible.includes(question)) continue;
+		screens.push({ kind: 'question', id: question.id, question, section });
 	}
 	screens.push({ kind: 'end', id: 'end' });
 	return screens;
