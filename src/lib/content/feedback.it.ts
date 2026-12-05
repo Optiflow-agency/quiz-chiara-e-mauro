@@ -136,9 +136,11 @@ export const feedback: FeedbackCatalogue = {
 			code: 'D8 · messaggio',
 			type: 'message',
 			label: 'Scrivici e te la mandiamo.',
-			// PLACEHOLDER: the contact for a missing map is to be confirmed by Mauro and Chiara.
-			note: 'Ci dispiace che non ti sia arrivata. Scrivici dalla pagina contatti e te la mandiamo.',
-			link: { label: 'Vai alla pagina contatti', href: 'https://mauroschileo.it/contatti/' },
+			note: 'Ci dispiace che non ti sia arrivata. Scrivici su WhatsApp e te la mandiamo.',
+			link: {
+				label: 'Scrivici su WhatsApp',
+				href: 'https://wa.me/393271635306?text=Ciao%2C%20non%20ho%20ricevuto%20la%20mia%20mappa%20patrimoniale.'
+			},
 			show: { q: 'd8', in: ['no_compilato'] }
 		},
 		{
